@@ -9,6 +9,7 @@ export default function ContactForm() {
   const [state, setState] = useState("ready");
   const send = async (e) => {
     e.preventDefault();
+    if (state === "sending") return;
     if (KEYS.some((k) => !k)) return setState("off");
     setState("sending");
     try {

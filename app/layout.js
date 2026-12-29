@@ -2,7 +2,9 @@ import localFont from "next/font/local";
 import { Baloo_2, Slackey } from "next/font/google";
 import "./globals.css";
 import { theme } from "@/theme";
+import { page, SITE, studioFacts } from "@/lib/seo";
 import { studio } from "@/content/studio";
+import Facts from "@/components/Facts";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 
@@ -12,13 +14,8 @@ const brand = Slackey({ weight: "400", subsets: ["latin"], variable: "--brand", 
 const block = localFont({ src: "./fonts/LilitaOne-Regular.ttf", variable: "--block", display: "swap" });
 const text = Baloo_2({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--text", display: "swap" });
 
-export const metadata = {
-  metadataBase: new URL("https://sleepyheadstudios.in"),
-  title: { default: "SleepyHead Studios", template: "%s | SleepyHead Studios" },
-  description: `${studio.line} Now making ${theme.game.name}.`,
-  openGraph: { siteName: studio.name, type: "website", images: [theme.teaser.poster] },
-  twitter: { card: "summary_large_image" },
-};
+// Every page has its own, made with page(). This one is only seen where there is no page.
+export const metadata = { metadataBase: new URL(SITE), ...page({ description: studio.line }) };
 
 export const viewport = { themeColor: theme.colors.night, colorScheme: "dark" };
 
@@ -27,6 +24,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${brand.variable} ${block.variable} ${text.variable}`} style={colors}>
       <body>
+        <Facts of={studioFacts} />
         <a className="skip" href="#main">Skip to content</a>
         <Nav />
         <main id="main">{children}</main>

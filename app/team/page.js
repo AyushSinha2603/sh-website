@@ -4,8 +4,10 @@ import { team, albums } from "@/content/team";
 import PageTop from "@/components/PageTop";
 import Scene from "@/components/Scene";
 import Albums from "@/components/Albums";
+import Social from "@/components/Social";
+import { page } from "@/lib/seo";
 
-export const metadata = { title: "Team", description: "The four people behind SleepyHead Studios." };
+export const metadata = page({ title: "Team", path: "/team", description: `The people behind SleepyHead Studios: ${team.map((m) => m.name).join(", ")}.` });
 
 export default function Team() {
   return (
@@ -17,7 +19,7 @@ export default function Team() {
             <li key={m.name}>
               <span className="frame"><Image src={m.image} alt={m.name} width={796} height={1280} sizes="(max-width: 700px) 92vw, 380px" /></span>
               <div><h2>{m.name}</h2><p className="tag">{m.role}</p><p>{m.bio}</p>
-                <p className="links"><a href={m.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a><a href={m.github} target="_blank" rel="noopener noreferrer">GitHub</a></p></div>
+                <Social links={[{ name: "LinkedIn", label: `${m.name} on LinkedIn`, href: m.linkedin }, { name: "GitHub", label: `${m.name} on GitHub`, href: m.github }]} /></div>
             </li>
           ))}
         </ul>

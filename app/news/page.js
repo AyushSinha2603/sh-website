@@ -3,8 +3,9 @@ import { theme } from "@/theme";
 import { news } from "@/content/news";
 import PageTop from "@/components/PageTop";
 import Scene from "@/components/Scene";
+import { page } from "@/lib/seo";
 
-export const metadata = { title: "News", description: "Awards, launches, game jams and events from SleepyHead Studios." };
+export const metadata = page({ title: "News", path: "/news", description: "Awards, launches, game jams and events from SleepyHead Studios, from our first jam in 2023 to the IGDC Indie 40." });
 
 export default function News() {
   const years = [...new Set(news.map((n) => n.date.split(" ")[1]))];

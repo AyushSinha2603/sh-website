@@ -33,13 +33,14 @@ Characters need parts and joints (`rigs.json`). `npm run art -- "<Unity project>
 pictures, from the Red Orbit project. Both this and the teaser only read the Unity project.
 
 The teaser is cut from real gameplay: `npm run teaser -- "<Unity project>" "<clips>"` (needs Chrome and ffmpeg).
+`npm run shots -- "<clips>"` makes the pictures that come alive on the game's page from the same clips.
 `scripts/teaser/cuts.json` says which moments are used. `scripts/teaser/Recorder.cs` films the clips without the HUD:
 put it in `Assets/_Game/Editor` of a copy of the project and start it as its first lines say.
 
 ## Contact form
 
 It needs three variables in `.env.local`: `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID`,
-`NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`. Without them the form points people to Discord.
+`NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`. The live site has them in its hosting settings. Without them the form points people to Discord.
 
 ## Fonts
 

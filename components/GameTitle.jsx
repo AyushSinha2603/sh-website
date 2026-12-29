@@ -6,7 +6,7 @@ export default function GameTitle({ as: Tag = "span", className = "" }) {
   return (
     <Tag className={`game-title ${className}`}>
       <span className="ring" aria-hidden="true"><i /></span>
-      <span>{first}</span> <b>{rest.join(" ")}</b>
+      <span className="word" data-word={first}>{first}</span> <b className="word" data-word={rest.join(" ")}>{rest.join(" ")}</b>
     </Tag>
   );
 }

@@ -33,7 +33,23 @@ p { max-width: 62ch; text-wrap: pretty; }
 .button.quiet { background: #37338a; color: #fff; box-shadow: inset 0 -6px 0 #25215f; }
 .button.quiet:hover { background: #4742a8; }
 .button:disabled { opacity: 0.6; cursor: progress; }
+.button svg { flex: none; width: 1.35em; height: 1.35em; margin-right: 0.5em; }
 .buttons { display: flex; flex-wrap: wrap; gap: 14px; }
+.sleep .buttons { justify-content: center; }
+
+/* ---- icons that are links. --net is the colour each network is known by. */
+.social { display: flex; flex-wrap: wrap; gap: 10px; }
+.icon { --net: var(--accent); --on: #fff; display: grid; place-items: center; width: 50px; height: 50px; border: var(--edge) solid var(--ink); border-radius: 14px; background: #37338a; color: #fff; transition: transform 0.12s, background-color 0.12s, color 0.12s; }
+.icon svg { width: 24px; height: 24px; }
+.icon:hover, .icon:focus-visible { background: var(--net); color: var(--on); transform: translateY(-3px); }
+.icon:active { transform: translateY(2px); }
+.icon[data-net="Discord"] { --net: #5865f2; }
+.icon[data-net="WhatsApp"] { --net: #25d366; --on: #0d0b22; }
+.icon[data-net="itch.io"] { --net: #fa5c5c; --on: #0d0b22; }
+.icon[data-net="Instagram"] { --net: #d6277a; }
+.icon[data-net="YouTube"] { --net: #e60023; }
+.icon[data-net="LinkedIn"] { --net: #0a66c2; }
+.icon[data-net="GitHub"] { --net: #f8fafc; --on: #0d0b22; }
 
 /* ---- scenes: comic panels with an inked, slanted top edge */
 .scene { position: relative; isolation: isolate; overflow-x: clip; }
@@ -57,18 +73,27 @@ p { max-width: 62ch; text-wrap: pretty; }
 .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 14px max(clamp(18px, 4.5vw, 72px), 50vw - 680px); color: #fff; transition: background-color 0.25s, padding 0.25s; }
 .nav.low { background: var(--ink); padding-block: 7px; }
 .nav-home { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 400 21px/1 var(--head); }
-.nav-home .head { width: 46px; }
+.nav-home .head { flex: none; width: 46px; }
+.nav-home > span { white-space: nowrap; }
 .nav nav { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 36px); font: 400 1.05em/1 var(--game); }
-.nav nav > a:not(.button) { text-decoration: none; padding: 14px 2px; border-bottom: 4px solid transparent; }
-.nav nav > a:not(.button):hover, .nav nav > a[aria-current] { border-color: var(--accent); }
+.nav nav > a { text-decoration: none; padding: 14px 2px; border-bottom: 4px solid transparent; }
+.nav nav > a:hover, .nav nav > a[aria-current] { border-color: var(--accent); }
 .nav-more { display: none; }
+.join .icon { width: 48px; height: 48px; background: var(--accent); color: var(--on-accent); }
+.join .icon[data-net="WhatsApp"] { background: #25d366; }
+.join .icon:hover, .join .icon:focus-visible { background: var(--net); color: var(--on); }
 /* On a bright world the bar needs dark letters, until it gets its own dark ground. */
 body:has(.top.tone-light) .nav:not(.low) { color: #2a0f0a; }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .nav-more { display: block; min-height: 44px; padding: 0 16px; background: var(--ink); color: #fff; border: 0; border-radius: 12px; font: 400 18px/1 var(--game); cursor: pointer; }
   .nav nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; gap: 4px; padding: 8px 18px 22px; background: var(--ink); font-size: 26px; }
   .nav nav.open { display: flex; }
-  .nav nav .button { margin-top: 12px; min-height: 58px; }
+  .join { margin-top: 14px; }
+  .join .icon { width: 58px; height: 58px; }
+  .join .icon svg { width: 30px; height: 30px; }
+  /* Two short lines, so the whole name fits next to the button on the smallest phone. */
+  .nav-home { font-size: 17px; }
+  .nav-home > span > span { display: block; }
 }
 
 /* ---- the sleepy head */
@@ -77,9 +102,10 @@ body:has(.top.tone-light) .nav:not(.low) { color: #2a0f0a; }
 .head .eyes { fill: var(--ink); transform-origin: 50% 699px; animation: blink 5.5s infinite; }
 /* Pointing at it wakes it up. */
 .head:hover .eyes { animation: none !important; }
-.head.asleep .eyes { animation: doze 7s ease-in-out infinite; }
+.head.asleep .eyes { animation: doze 11s ease-in-out infinite; }
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
-@keyframes doze { 0%, 80%, 100% { transform: scaleY(1); } 88%, 91% { transform: scaleY(0.12); } }
+/* Fast asleep. Now and then it wakes, looks around as sleepily as in the logo, and is gone again. */
+@keyframes doze { 0%, 64%, 94%, 100% { transform: scaleY(0.1); } 70% { transform: scaleY(0.6); } 74%, 83% { transform: scaleY(1); } 87% { transform: scaleY(0.45); } 90% { transform: scaleY(0.62); } }
 
 /* ---- first screen */
 .hero > .scene-body { min-height: min(100svh, 1100px); display: grid; align-items: center; padding: 120px 0 calc(var(--cut) + 40px); }
@@ -96,7 +122,10 @@ body:has(.top.tone-light) .nav:not(.low) { color: #2a0f0a; }
 }
 
 /* ---- the current game */
-.game-title { position: relative; display: inline-flex; gap: 0.24em; font: 400 clamp(54px, 7vw, 112px)/1 var(--game); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; color: #fff; padding: 0.35em 0.4em 0.35em 0.1em; paint-order: stroke; -webkit-text-stroke: 0.12em var(--ink); }
+.game-title { position: relative; display: inline-flex; gap: 0.24em; font: 400 clamp(54px, 7vw, 112px)/1 var(--game); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; color: #fff; padding: 0.35em 0.4em 0.35em 0.1em; }
+/* The dark edge is a copy behind the letters, so the letters themselves stay clean. */
+.word { position: relative; }
+.word::before { content: attr(data-word); content: attr(data-word) / ""; position: absolute; inset: 0; z-index: -1; color: var(--ink); -webkit-text-stroke: 0.12em var(--ink); }
 .game-title b { font-weight: 400; color: #ff4038; }
 .ring { position: absolute; inset: -0.1em -0.3em; transform: rotate(-7deg); z-index: -1; }
 .ring::before { content: ""; position: absolute; inset: 0; border: 0.05em solid transparent; border-radius: 50%; background: linear-gradient(90deg, #ffb061, #ff4038) border-box; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
@@ -192,19 +221,22 @@ time { font-weight: 600; color: #cbb8ff; font-size: 0.95em; }
 .sleep-sun { position: absolute; z-index: -1; top: 50%; left: 46%; width: 340%; transform: translate(-50%, -50%); }
 .sleep-sun img { max-width: none; width: 100%; animation: spin 160s linear infinite; }
 .sleep-head { position: relative; width: clamp(170px, 19vw, 300px); margin: clamp(30px, 4vw, 70px) 0 clamp(100px, 11vw, 190px); }
-.sleep-head > .head { animation: nod 7s ease-in-out infinite; transform-origin: 50% 100%; }
+.sleep-head .head { animation: nod 11s ease-in-out infinite; transform-origin: 50% 100%; }
+.sleep-head .skull, .sleep-head .eyes { will-change: transform; }
+.breath { animation: breath 3.67s ease-in-out infinite; transform-origin: 50% 100%; }
 .sleep-head .skull { stroke: var(--ink); stroke-width: 30; }
-.zzz { position: absolute; left: 92%; top: -14%; font: 400 clamp(30px, 4vw, 64px)/1 var(--head); }
-.zzz i { position: absolute; font-style: normal; opacity: 0; animation: zzz 4.5s linear infinite; -webkit-text-stroke: 0.14em var(--ink); paint-order: stroke; }
-.zzz i:nth-child(2) { animation-delay: 1.5s; }
-.zzz i:nth-child(3) { animation-delay: 3s; }
+.zzz { animation: hush 11s linear infinite; position: absolute; left: 92%; top: -14%; font: 400 clamp(30px, 4vw, 64px)/1 var(--head); }
+.zzz i { position: absolute; font-style: normal; opacity: 0; animation: zzz 3.67s linear infinite; -webkit-text-stroke: 0.14em var(--ink); paint-order: stroke; }
+.zzz i:nth-child(2) { animation-delay: 1.22s; }
+.zzz i:nth-child(3) { animation-delay: 2.44s; }
 @keyframes zzz { 0% { opacity: 0; transform: translate(0, 40%) scale(0.5); } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(130%, -190%) scale(1.25) rotate(14deg); } }
-@keyframes nod { 0%, 12%, 100% { transform: rotate(0); } 40%, 80% { transform: rotate(7deg); } }
+/* The head sinks while it sleeps and comes up when it wakes. In step with doze: both take 11 seconds. */
+@keyframes nod { 0% { transform: rotate(8deg); } 30%, 62% { transform: rotate(12deg); } 73%, 83% { transform: rotate(0); } 90% { transform: rotate(5deg); } 92% { transform: rotate(3deg); } 100% { transform: rotate(8deg); } }
+@keyframes breath { 0%, 100% { transform: scale(1); } 45% { transform: scale(0.985, 1.035); } }
+@keyframes hush { 0%, 66%, 100% { opacity: 1; } 72%, 90% { opacity: 0; } }
 @keyframes spin { to { transform: rotate(1turn); } }
-.foot { position: relative; background: var(--ink); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 26px max(clamp(18px, 4.5vw, 72px), 50vw - 680px); font-size: 0.95em; }
-.foot ul { display: flex; flex-wrap: wrap; gap: 4px 26px; }
-.foot a { display: inline-block; padding: 6px 0; text-decoration: none; }
-.foot a:hover { text-decoration: underline; }
+.foot { position: relative; background: var(--ink); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 40px; padding: 26px max(clamp(18px, 4.5vw, 72px), 50vw - 680px); font-size: 0.95em; }
+.foot > a { display: inline-block; padding: 12px 0; font-weight: 600; }
 
 /* ---- inner pages */
 .top > .scene-body { min-height: min(72svh, 760px); display: grid; align-items: center; padding: 120px 0 calc(var(--cut) + 30px); }
@@ -229,14 +261,12 @@ time { font-weight: 600; color: #cbb8ff; font-size: 0.95em; }
 @media (max-width: 800px) { .year, .year li.with-image { grid-template-columns: minmax(0, 1fr); } .year > h2 { position: static; } }
 
 .members { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(34px, 5vw, 84px) clamp(28px, 4vw, 70px); }
-.members li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(18px, 2vw, 34px); align-items: center; }
-.members li > div { display: grid; gap: 10px; }
+.members > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(18px, 2vw, 34px); align-items: center; }
+.members > li > div { display: grid; gap: 10px; }
 .members h2 { font-size: clamp(23px, 1.9vw, 32px); line-height: 1.12; }
 .members .frame { aspect-ratio: 3/4; }
-.links { display: flex; gap: 22px; font-weight: 700; }
-.links a { padding: 8px 0; }
 @media (max-width: 1100px) { .members { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 480px) { .members li { grid-template-columns: minmax(0, 1fr); } .members .frame { aspect-ratio: 1; } }
+@media (max-width: 480px) { .members > li { grid-template-columns: minmax(0, 1fr); } .members .frame { aspect-ratio: 1; } }
 .albums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(22px, 3vw, 50px); margin-top: clamp(28px, 3.4vw, 56px); }
 .albums button { display: grid; width: 100%; padding: 14px 14px 16px; border: var(--edge) solid var(--ink); border-radius: 6px; background: #fff; color: #1b1950; text-align: left; cursor: pointer; transform: rotate(var(--tilt)); transition: transform 0.18s; }
 .albums button:hover { transform: rotate(0) scale(1.03); }
@@ -255,8 +285,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .contact > .scene-body { min-height: 100svh; display: grid; align-items: center; padding: 130px 0 calc(var(--cut) + 70px); }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 110px); align-items: start; }
 .contact-grid > div { display: grid; gap: 20px; }
-.contact-grid ul { display: flex; flex-wrap: wrap; gap: 4px 24px; font-weight: 700; }
-.contact-grid ul a { display: inline-block; padding: 8px 0; }
 .contact-form { display: grid; gap: 8px; padding: clamp(22px, 2.6vw, 40px); border: var(--edge) solid var(--ink); border-radius: 22px; background: #2a2663; }
 .contact-form label { font-weight: 700; }
 .contact-form input, .contact-form textarea { width: 100%; min-height: 54px; padding: 12px 16px; margin-bottom: 12px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: #17143c; font-weight: 600; resize: vertical; }
@@ -293,14 +321,20 @@ body:has(dialog[open]) { overflow: hidden; }
 .picker-keys [aria-pressed="true"] { background: var(--own); color: var(--ink); }
 @media (max-width: 900px) { .picker { grid-template-columns: minmax(0, 1fr); } .picker-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); } .picker-keys button { min-height: 124px; } .picker-keys img { height: 72px; } }
 .shots ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 28px); margin-top: clamp(26px, 3vw, 50px); }
-.shots img { width: 100%; }
+.shot { width: 100%; padding: 0; aspect-ratio: 16/9; cursor: pointer; color: #fff; }
+.shot img, .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot video { opacity: 0; transition: opacity 0.25s; }
+.shot.on video { opacity: 1; }
+.shot:hover { border-color: var(--gold); }
+.shot-name { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 0.55em; padding: 9px 18px 11px; border-radius: 0 14px 0 0; background: var(--ink); font: 400 1.1em/1.1 var(--game); }
+.shot-name svg { width: 0.85em; height: 0.85em; color: var(--gold); }
 @media (max-width: 640px) { .shots ul { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- things rise into place while they scroll in, where the browser can do it by itself */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   @supports (animation-timeline: view()) {
-    .boards li, .faces li, .members li, .albums li, .shots li, .year li, .awards, .photo, .teaser { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .boards li, .faces li, .members > li, .albums li, .shots li, .year li, .awards, .photo, .teaser { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
     .photo { --turn: 2.2deg; }
     .scene-near { animation: slide linear both; animation-timeline: view(); }
     .near-0 { --slide: 5%; }
@@ -309,4 +343,4 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 @keyframes rise { from { transform: translateY(70px) rotate(var(--turn, 0deg)); } to { transform: translateY(0) rotate(var(--turn, 0deg)); } }
 @keyframes slide { from { transform: translateY(var(--slide, 0)); } to { transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .head.asleep .eyes { transform: scaleY(0.1); } *, *::before, *::after { animation: none !important; transition: none !important; } }

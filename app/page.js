@@ -11,6 +11,13 @@ import Crew from "@/components/Crew";
 import Teaser from "@/components/Teaser";
 import GameTitle from "@/components/GameTitle";
 import Boards from "@/components/Boards";
+import { Icon } from "@/components/Social";
+import { page } from "@/lib/seo";
+
+export const metadata = page({
+  path: "/",
+  description: `${studio.name} is a small indie game studio from India. Meet our next game, ${theme.game.name}, play the games we have made and join the community.`,
+});
 
 export default function Home() {
   const { game, scenes } = theme;
@@ -22,7 +29,7 @@ export default function Home() {
           <h1>SleepyHead <span>Studios</span></h1>
           <p>{studio.line}</p>
           <div className="buttons">
-            <a className="button big" href={studio.discord} target="_blank" rel="noopener noreferrer">Join Discord</a>
+            <a className="button big" href={studio.discord} target="_blank" rel="noopener noreferrer"><Icon name="Discord" />Join Discord</a>
             <Link className="button big quiet" href="/games">See our games</Link>
           </div>
         </div>
