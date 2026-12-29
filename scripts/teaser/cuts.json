@@ -1,0 +1,13 @@
+[
+  { "clip": "1-9-rook-1", "from": 0.25, "bars": 1, "zoom": [1.0, 1.12], "words": "Load up." },
+  { "clip": "2-8-juno-3", "from": 0.2, "bars": 1, "zoom": [1.05, 1.0], "words": "Hold on." },
+  { "clip": "5-2-nova-2", "from": 3.25, "bars": 1, "zoom": [1.0, 1.08] },
+  { "clip": "4-21-mira-4", "from": 8.9, "bars": 1, "zoom": [1.08, 1.0] },
+  { "clip": "3-7-pip-4", "from": 5.15, "bars": 0.5, "zoom": [1.1, 1.16], "hard": true },
+  { "clip": "4-12-zip-1", "from": 8.45, "bars": 0.5, "zoom": [1.12, 1.06] },
+  { "clip": "2-17-tock-1", "from": 1.3, "bars": 1, "zoom": [1.0, 1.08], "at": [0.6, 0.3] },
+  { "clip": "3-10-boulder-1", "from": 3.4, "bars": 2, "zoom": [1.0, 1.08], "at": [0.5, 0.6], "words": "Meet the locals.", "high": true },
+  { "clip": "3-10-boulder-1", "from": 17.5, "bars": 1, "zoom": [1.0, 1.05], "at": [0.5, 0.5] },
+  { "clip": "1-20-zip-3", "from": 14.9, "bars": 1, "zoom": [1.04, 1.12], "words": "Bring it home." },
+  { "clip": "1-15-rook-2", "from": 0.4, "bars": 2, "zoom": [1.1, 1.2], "title": true }
+]

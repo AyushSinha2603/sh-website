@@ -1,62 +1,46 @@
-# SleepyHeads Studios - Official Website
+# SleepyHead Studios website
 
-![Website Banner](./public/images/website-banner.png)
-_A dynamic, engaging, and performant official website for SleepyHead Studios._
+Next.js 15, plain CSS, and a small canvas engine that moves the characters. No animation library.
 
----
+```
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
+```
 
-## 🚀 Project Overview
+## Where things are
 
-This is the official website for **SleepyHead Studios**, an indie game development team passionate about crafting unique and memorable gaming experiences.. This platform serves as our digital home, showcasing our portfolio of games, sharing studio news, introducing our talented team, and providing a direct point of contact for our community and potential partners.
+| Folder | What it holds |
+| --- | --- |
+| `content/` | The studio's words: games, news, team, awards, links. Edit these for everyday changes. |
+| `theme/` | The game the site is dressed in. `theme/index.js` says which one. |
+| `public/theme/<game>/` | That game's pictures and teaser. |
+| `components/`, `app/` | The site. Colours, worlds and characters come from the theme. |
+| `lib/stage/` | The engine: `puppet.js` (one character on joints), `flight.js` (a pilot in a world). |
 
-Built with modern web technologies, the website prioritizes performance, responsiveness, and an immersive user experience, reflecting the creative spirit of our games.
+## Adding news
 
----
+Put a new entry at the top of `content/news.js`. The home page shows the first three.
 
-## ✨ Features
+## Dressing the site in the next game
 
-* **Dynamic Games Showcase:** A beautifully designed section to display our game titles with interactive flip cards and external links to platforms like Itch.io.
-* **Interactive News & Updates:** A chronological timeline of studio milestones, announcements, and project updates.
-* **Engaging Team Profiles:** Interactive flip cards introduce each team member, highlighting their role and linking to their professional social profiles.
-* **Contact Form (Future):** A dedicated section for inquiries and community interaction.
-* **Responsive Design:** Optimized for seamless viewing across all devices, from mobile phones to large desktop screens.
-* **Smooth Animations:** Powered by Framer Motion for delightful and intuitive UI interactions.
-* **Optimized Performance:** Leveraging Next.js for fast loading times and efficient rendering.
+1. Copy `theme/red-orbit/` to `theme/<game>/`. Fill in its name, colours, worlds, characters and pictures.
+2. Point `theme/index.js` at it.
+3. Rename `app/games/red-orbit/` and set `game.href` in the theme to match.
+4. Move the old game into `content/games.js`.
 
----
+Characters need parts and joints (`rigs.json`). `npm run art -- "<Unity project>"` makes them, and all
+pictures, from the Red Orbit project. Both this and the teaser only read the Unity project.
 
-## 🛠️ Technologies Used
+The teaser is cut from real gameplay: `npm run teaser -- "<Unity project>" "<clips>"` (needs Chrome and ffmpeg).
+`scripts/teaser/cuts.json` says which moments are used. `scripts/teaser/Recorder.cs` films the clips without the HUD:
+put it in `Assets/_Game/Editor` of a copy of the project and start it as its first lines say.
 
-* **Next.js 14+ (App Router):** A React framework for building fast, full-stack web applications.
-* **React 19:** The core JavaScript library for building user interfaces.
-* **Tailwind CSS:** A utility-first CSS framework for rapidly building custom designs.
-* **Framer Motion:** A production-ready motion library for React to power animations.
-* **React Icons:** A library for popular icon packs in React projects.
-* **`@studio-freight/react-lenis`:** For smooth scrolling capabilities.
+## Contact form
 
----
+It needs three variables in `.env.local`: `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID`,
+`NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`. Without them the form points people to Discord.
 
-## 🤝 Contributing
+## Fonts
 
-We welcome contributions! If you have suggestions for improvements or find any issues, please feel free to:
-
-1.  Fork the repository.
-2.  Create a new branch (`git checkout -b feature/your-feature-name`).
-3.  Make your changes.
-4.  Commit your changes (`git commit -m 'Add some feature'`).
-5.  Push to the branch (`git push origin feature/your-feature-name`).
-6.  Open a Pull Request.
-
----
-
-## 👤 Our Team
-
-Meet the talented individuals behind SleepyHeads Studios:
-
-* **Rahul Kumar Mahato** - Lead Developer
-* **Narayan Satapathy** - 3D Artist & UI/UX
-* **Vivek Kumar** - 2D Artist
-* **Ayush Sinha** - Web Developer
-
----
-
+Slackey (Apache 2.0), Lilita One and Baloo 2 (both SIL Open Font License).

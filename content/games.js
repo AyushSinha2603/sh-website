@@ -1,0 +1,9 @@
+// Every game except the one the site is dressed in: that one comes from the theme.
+export const games = [
+  { id: "ontime", title: "OnTime", genre: "Apocalyptic physics driver", image: "/images/ontime.webp", text: "Brave the apocalypse as a pizza delivery driver, balancing precious cargo through chaos to earn your keep.", href: "https://sleepyheadstudios.itch.io/ontime", year: "2025", ground: "#ffffff" },
+  { id: "aurat", title: "Aurat", genre: "Supernatural horror mystery", image: "/images/aurat.webp", text: "Uncover the truth behind a vengeful spirit haunting a town during its annual festival, before more lives vanish.", href: "https://sleepyheadstudios.itch.io/aurat", year: "2024", ground: "#000000" },
+  { id: "medaid", title: "MedAid", genre: "First aid simulation", image: "/images/medaid.webp", text: "Respond to critical emergencies, apply life-saving first aid and beat the clock.", href: "https://sleepyheadstudios.itch.io/medaid", year: "2024", ground: "#f2f2f2" },
+  { id: "ecobuilder", title: "EcoBuilder", genre: "Sustainable city builder", image: "/images/ecobuilder.webp", text: "Balance growth, nature and fairness, and see what your choices do to a living city.", href: "https://sleepyheadstudios.itch.io/ecobuilder", year: "2024", ground: "#7fb7d8" },
+  { id: "chrono", title: "Chrono Warfare", genre: "Time travel shooter", image: "/images/chrono.webp", text: "Travel to the future and destroy the reactor behind the robots invading the past.", href: "https://sleepyheadstudios.itch.io/chrono-warfare", year: "2024", ground: "#000000" },
+  { id: "depth", title: "Depth Lost: Into the Abyss", genre: "Underwater survival", image: "/images/depthlost.webp", text: "Sink deeper into an abyss of deadly creatures and lost civilisations, and find a way out.", href: "https://sleepyheadstudios.itch.io/depth-lost-into-the-abyss", year: "2023", ground: "#02060f" },
+];
