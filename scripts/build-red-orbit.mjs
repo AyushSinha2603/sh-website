@@ -1,11 +1,12 @@
 // Turns the art of the Unity project into small web pictures for the site theme.
 // It only reads the Unity project. Run it again whenever the art changes:
-//   npm run art -- "D:/Unity/Projects/Red Orbit Rebuild"
+//   npm run art -- "D:/path/to/the Unity project"
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-const UNITY = process.argv[2] || process.env.RED_ORBIT_UNITY || "D:/Unity/Projects/Red Orbit Rebuild";
+const UNITY = process.argv[2] || process.env.RED_ORBIT_UNITY;
+if (!UNITY || !fs.existsSync(UNITY)) { console.error('Give the Unity project: npm run art -- "D:/path/to/the project"'); process.exit(1); }
 const ART = path.join(UNITY, "Assets/_Game/Art");
 const MADE = path.join(ART, "Made");
 const OUT = path.resolve("public/theme/red-orbit");
@@ -24,6 +25,10 @@ const PILOTS = ["rook", "juno", "pip", "boulder", "mira", "nova", "zip", "tock"]
 const PARTS = ["torso", "tail", "pack", "thigh_back", "shin_back", "thigh_front", "shin_front", "arm_back", "fore_back", "hoses", "helmet", "glass", "yoke", "arm_front", "fore_front", "rope", "bo"];
 const TUNING = ["height", "leanPerSpeed", "leanMax", "leanSeconds", "limbSeconds", "limbDamping", "yokeTilt", "legTrail", "kneeBend", "helmetTurn", "packKick", "armTrail", "bob", "bobHz", "pulse", "wobble", "ropeWeight", "ropeDrag", "ropeWave", "flameSize", "breatheHz", "breathe", "bagWidth", "bagSmall", "bagBig", "bagLightHz", "bagHeavyHz", "bagDamping", "bagSwing", "bagSwingMax"];
 
+// Rook's body ends in a point that lay over the legs like a nappy. His legs go in front of the body,
+// and this piece of the body, down to the lower line of the belt, goes in front of the legs.
+const WAIST = { rook: [[0, 392], [53, 392], [139, 411], [158, 406], [252, 401.5], [315, 404]] };
+
 async function pilot(id) {
   const body = entry(`pilot_${id}`);
   // Rook was painted at twice the size of the others.
@@ -36,6 +41,13 @@ async function pilot(id) {
     const meta = await sharp(file).metadata();
     const { data, info: size } = await sharp(file).resize({ width: Math.max(1, Math.round(meta.width * shrink)) }).png().toBuffer({ resolveWithObject: true });
     parts.push({ name, info, data, w: size.width, h: size.height, ppu: (info.ppu * size.width) / meta.width });
+  }
+  if (WAIST[id]) {
+    const info = entry(`pilot_${id}_torso`), file = path.join(MADE, `pilot_${id}_torso.png`), { width, height } = await sharp(file).metadata();
+    const mask = Buffer.from(`<svg width="${width}" height="${height}"><path d="M${WAIST[id].map((p) => p.join(" ")).join("L")}V0H0Z"/></svg>`);
+    const whole = await sharp(file).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+    const { data, info: size } = await sharp(whole).resize({ width: Math.round(width * shrink) }).png().toBuffer({ resolveWithObject: true });
+    parts.push({ name: "waist", info, data, w: size.width, h: size.height, ppu: (info.ppu * size.width) / width });
   }
   // One picture per pilot: the parts packed on shelves.
   const WIDTH = 1024, GAP = 4;
