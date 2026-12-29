@@ -8,7 +8,7 @@ export default function Scene({ world, plain = false, cut = "up", tone = "dark",
   return (
     <section id={id} className={`scene cut-${cut} tone-${tone} ${className}`}>
       <div className="scene-bg" aria-hidden="true" style={{ backgroundColor: plain ? undefined : w?.base }}>
-        {w && !plain && <Image src={w.sky} alt="" fill sizes="100vw" quality={85} className="scene-sky" />}
+        {w && !plain && <Image src={w.sky} alt="" fill sizes="100vw" quality={85} priority={cut === "none"} className="scene-sky" />}
         {w && !plain && layers && w.near.map((n, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <div key={n.src} className={`scene-near near-${i}`} style={{ backgroundImage: `url(${n.src})`, "--size": n.size, opacity: n.light ?? 1 }} />

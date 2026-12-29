@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { theme, rigs, flightArt } from "@/theme";
 import { Flight } from "@/lib/stage/flight";
 import { loadAll, loadImage } from "@/lib/stage/assets";
-import { calm, fit, whileSeen } from "@/lib/stage/loop";
+import { calm, fit, rest, whenNear, whileSeen } from "@/lib/stage/loop";
 
 /**
  * A pilot flying through a world of the game.
@@ -23,7 +23,7 @@ export default function FlightCanvas({ world = 0, pilot, steer = false, quiet = 
     };
     const leave = () => { aim = null; };
 
-    Promise.all([loadAll(flightArt(w)), loadImage(theme.pilotArt(id))]).then(([art, picture]) => {
+    const start = () => Promise.all([loadAll(flightArt(w)), loadImage(theme.pilotArt(id))]).then(async ([art, picture]) => {
       if (gone) return;
       const flight = new Flight({ world: w, art, rig: rigs[id], picture, quiet, sky, high, home, hazards, lane, seed: world + 1 });
       live.current = flight;
@@ -48,7 +48,8 @@ export default function FlightCanvas({ world = 0, pilot, steer = false, quiet = 
       // Start in the middle of a flight, not with an empty sky.
       flight.p.x = flight.home[0] - 5;
       shape();
-      for (let i = 0; i < 90; i++) flight.update(1 / 30, null, 8);
+      for (let i = 0; i < 90; i++) { flight.update(1 / 30, null, 8); if (i % 10 === 9) await rest(); }
+      if (gone) return;
       paint(0);
       canvas.dataset.ready = "true";
       if (calm()) {
@@ -57,6 +58,7 @@ export default function FlightCanvas({ world = 0, pilot, steer = false, quiet = 
         stop = () => eye.disconnect();
       } else stop = whileSeen(canvas, paint);
     }).catch((e) => console.warn(e.message));
+    const cancel = whenNear(canvas, start);
 
     if (steer && !calm()) {
       area.addEventListener("pointermove", point, { passive: true });
@@ -65,6 +67,7 @@ export default function FlightCanvas({ world = 0, pilot, steer = false, quiet = 
     }
     return () => {
       gone = true;
+      cancel();
       stop();
       area.removeEventListener("pointermove", point);
       area.removeEventListener("pointerdown", point);

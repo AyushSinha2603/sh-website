@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { theme, rigs } from "@/theme";
 import { Puppet } from "@/lib/stage/puppet";
 import { loadImage } from "@/lib/stage/assets";
-import { calm, fit, whileSeen } from "@/lib/stage/loop";
+import { calm, fit, rest, whenNear, whileSeen } from "@/lib/stage/loop";
 
 /**
  * Pilots standing side by side. They breathe, look at the mouse, and cheer when touched.
@@ -21,11 +21,11 @@ export default function Crew({ pilots, hover = false, slope = false, room = 3.3,
     addEventListener("pointermove", move, { passive: true });
     addEventListener("pointerdown", move, { passive: true });
 
-    Promise.all([Promise.all(pilots.map((id) => loadImage(theme.pilotArt(id)))), Promise.all(theme.shared.jets.map(loadImage)), loadImage(theme.shared.sack)]).then(([pictures, jets, sack]) => {
+    const start = () => Promise.all([Promise.all(pilots.map((id) => loadImage(theme.pilotArt(id)))), Promise.all(theme.shared.jets.map(loadImage)), loadImage(theme.shared.sack)]).then(async ([pictures, jets, sack]) => {
       if (gone) return;
       const crew = pilots.map((id, i) => ({ puppet: new Puppet(rigs[id], pictures[i], jets, i + 1, sack), touched: false }));
       let time = 0;
-      const paint = (dt) => {
+      const paint = (dt, show = true) => {
         const size = !gone && fit(canvas);
         if (!size) return;
         time += dt;
@@ -45,6 +45,7 @@ export default function Crew({ pilots, hover = false, slope = false, room = 3.3,
             x, y, floor: hover ? undefined : floor, flying: hover, cheering: near, px: hover ? 0.1 : 0, py: hover ? 0.75 + 0.2 * Math.sin(time * 2.3) : 0,
             look: mouse ? Math.max(-1, Math.min(1, (0.35 - mouse[1]) * 1.6)) : 0, facing: Math.abs(away) > 0.35 ? Math.sign(away) : undefined,
           });
+          if (!show) return;
           if (!floats) {
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.fillStyle = "rgba(13,11,34,.38)";
@@ -55,7 +56,10 @@ export default function Crew({ pilots, hover = false, slope = false, room = 3.3,
           c.puppet.draw(ctx, [u, 0, 0, -u, 0, height]);
         });
       };
-      for (let i = 0; i < 40; i++) paint(1 / 30);
+      // Lets the ropes, limbs and bags settle before anyone sees them.
+      for (let i = 0; i < 40; i++) { paint(1 / 30, false); if (i % 10 === 9) await rest(); }
+      if (gone) return;
+      paint(0);
       canvas.dataset.ready = "true";
       if (calm()) {
         const eye = new ResizeObserver(() => paint(0));
@@ -63,7 +67,8 @@ export default function Crew({ pilots, hover = false, slope = false, room = 3.3,
         stop = () => eye.disconnect();
       } else stop = whileSeen(canvas, paint);
     }).catch((e) => console.warn(e.message));
-    return () => { gone = true; stop(); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); };
+    const cancel = whenNear(canvas, start);
+    return () => { gone = true; cancel(); stop(); removeEventListener("pointermove", move); removeEventListener("pointerdown", move); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, hover, room]);
 
