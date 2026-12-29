@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><title>Teaser</title>
+<style>@font-face { font-family: Block; src: url(/app/fonts/LilitaOne-Regular.ttf); } body { margin: 0; background: #000; } canvas { display: block; }</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+// Cuts the filmed flights together on the beat, and puts the words and the title on top.
+// render.mjs has already taken the pictures out of the clips: /cuts/<cut>/<picture>.jpg
+const { default: theme } = await import("/theme/red-orbit/index.js");
+const { loadImage } = await import("/lib/stage/assets.js");
+const cuts = await (await fetch("/cuts.json")).json();
+await document.fonts.load("80px Block");
+
+const W = 1280, H = 720, FPS = 30, BAR = (60 / 122) * 4, END = 12 * BAR, INK = theme.colors.ink;
+const ctx = document.getElementById("c").getContext("2d");
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const out = (t) => 1 - Math.pow(1 - clamp(t), 3);
+const back = (t) => { t = clamp(t) - 1; return 1 + 2.6 * t * t * t + 1.6 * t * t; };
+
+const orbit = await loadImage(theme.art.orbit);
+const PRE = 0.5;
+
+/** The picture of a cut at a time, with a slow move towards what matters. */
+async function clip(i, t) {
+  const cut = cuts[i], length = cut.bars * BAR, n = clamp(Math.round((t + PRE) * FPS) + 1, 1, cut.frames);
+  const img = await createImageBitmap(await (await fetch(`/cuts/${i}/${String(n).padStart(4, "0")}.jpg`)).blob());
+  const [z0, z1] = cut.zoom, k = clamp((t + PRE) / (length + PRE)), z = z0 + (z1 - z0) * k, [fx, fy] = cut.at ?? [0.42, 0.5];
+  ctx.drawImage(img, -W * (z - 1) * fx, -H * (z - 1) * fy, W * z, H * z);
+  img.close();
+}
+
+function words(text, t, { x = W / 2, y = H * 0.84, size = 84, color = "#fff", align = "center", tilt = -0.035 } = {}) {
+  if (t < 0) return;
+  const k = back(t / 0.28);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  ctx.scale(k, k);
+  ctx.font = `${size}px Block`;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = size * 0.26;
+  ctx.strokeText(text, 0, 0);
+  ctx.fillStyle = color;
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
+async function scene(i, t) {
+  const cut = cuts[i];
+  await clip(i, t);
+  if (cut.words && t < BAR) words(cut.words, t - 0.32, { y: H * (cut.high ? 0.16 : 0.85) });
+  if (cut.title) title(t);
+}
+
+function title(t) {
+  ctx.fillStyle = `rgba(11,10,43,${0.52 * out((t + 0.3) / 0.6)})`;
+  ctx.fillRect(0, 0, W, H);
+  const k = back((t - 0.15) / 0.4), size = 178, cy = H * 0.45;
+  if (k > 0 && t > 0.15) {
+    ctx.save();
+    ctx.translate(W / 2, cy);
+    ctx.rotate(-0.12);
+    ctx.scale(1.18 * k, 0.36 * k);
+    ctx.rotate(t * 1.3);
+    ctx.drawImage(orbit, -450, -450, 900, 900);
+    ctx.restore();
+    ctx.font = `${size}px Block`;
+    const a = ctx.measureText("RED ").width, b = ctx.measureText("ORBIT").width, x0 = W / 2 - (a + b) / 2;
+    words("RED", t - 0.15, { x: x0, y: cy, size, align: "left", tilt: 0 });
+    words("ORBIT", t - 0.3, { x: x0 + a, y: cy, size, align: "left", tilt: 0, color: "#ff4038" });
+    const turn = t * 1.7 + 2.6, px = Math.cos(turn) * 530, py = Math.sin(turn) * 162, c = Math.cos(-0.12), s = Math.sin(-0.12), sx = W / 2 + px * c - py * s, sy = cy + px * s + py * c;
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, 52);
+    g.addColorStop(0, "#fff"); g.addColorStop(0.2, "#ffd9a0"); g.addColorStop(1, "rgba(255,120,50,0)");
+    ctx.fillStyle = g; ctx.fillRect(sx - 52, sy - 52, 104, 104);
+  }
+  words("In development", t - 1.1, { y: H * 0.75, size: 46, tilt: 0 });
+  words("SleepyHead Studios", t - 1.35, { y: H * 0.85, size: 34, tilt: 0, color: "#ffc928" });
+}
+
+// Between two scenes a slanted panel with an inked edge slides over, like the page itself.
+const CUT = 0.36, slant = 190;
+const edge = (k) => { const x = W + slant - k * (W + slant * 2.4); return new Path2D(`M${x} 0 L${W + 400} 0 L${W + 400} ${H} L${x - slant} ${H} Z`); };
+const starts = []; let sum = 0;
+for (const s of cuts) { starts.push(sum); sum += s.bars * BAR; }
+
+window.total = Math.round(END * FPS);
+window.frame = async (n) => {
+  const now = n / FPS, i = starts.findLastIndex((s) => s <= now + 1e-6);
+  const t = now - starts[i], left = cuts[i].bars * BAR - t;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  // The next scene starts under the wipe, a little before the bar line.
+  await scene(i, t);
+  if (left < CUT && !cuts[i].hard) {
+    const k = 1 - left / CUT, path = edge(k * k * (3 - 2 * k));
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = 44; ctx.stroke(path);
+    ctx.clip(path);
+    if (i + 1 < cuts.length) await scene(i + 1, -left); else { ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H); }
+    ctx.restore();
+  }
+};
+window.shoot = async (n) => { await window.frame(n); const blob = await new Promise((r) => ctx.canvas.toBlob(r, "image/jpeg", 0.95)); await fetch("/frame/" + n, { method: "POST", body: blob }); };
+window.ready = true;
+</script>
